@@ -1,14 +1,16 @@
 import { Linkedin, Globe } from "lucide-react";
+import { useSite } from "../context/SiteContext";
 import PageHeader from "../components/ui/PageHeader";
 import Loader from "../components/ui/Loader";
 import Reveal from "../components/ui/Reveal";
 import useFetch from "../hooks/useFetch";
 
 export default function Team() {
+  const site = useSite();
   const { data, loading } = useFetch("/team");
   return (
     <>
-      <PageHeader title="Our team" subtitle="The people you will work with." />
+      <PageHeader title={site.teamTitle} subtitle={site.teamSubtitle} />
       <section className="section bg-soft">
         <div className="wrap">
           {loading ? <Loader /> : (

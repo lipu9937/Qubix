@@ -18,6 +18,7 @@ const toForm = (fields, item) => Object.fromEntries(fields.map((f) => {
   if (f.type === "lines") return [f.name, (v || []).join("\n")];
   if (f.type === "pairs") return [f.name, (v || []).map((p) => `${p[f.keys[0]] ?? ""} | ${p[f.keys[1]] ?? ""}`).join("\n")];
   if (f.type === "checkbox") return [f.name, v ?? f.defaultChecked ?? false];
+  if (f.type === "color") return [f.name, v || "#525AFF"];
   return [f.name, v ?? ""];
 }));
 
@@ -105,6 +106,7 @@ export default function ResourceManager({ endpoint, noun, fields, titleOf, subOf
     else if (f.type === "lines") el = <textarea rows="5" {...common} />;
     else if (f.type === "pairs") el = <textarea rows="5" {...common} placeholder={`${f.keys[0]} | ${f.keys[1]}`} />;
     else if (f.type === "select") el = <select {...common}><option value="">Choose...</option>{f.options.map((o) => <option key={o}>{o}</option>)}</select>;
+    else if (f.type === "color") el = <input type="color" {...common} className="h-11 w-24 rounded-lg border border-slate-200 bg-surface p-1 cursor-pointer" />;
     else if (f.type === "list") el = <input {...common} placeholder="Item one, item two, item three" />;
     else el = <input type={f.type === "number" ? "number" : "text"} {...common} />;
     return <>{label}{el}{hint}</>;

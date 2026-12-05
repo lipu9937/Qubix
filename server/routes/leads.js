@@ -1,7 +1,7 @@
 const router = require("express").Router();
 const rateLimit = require("express-rate-limit");
 const { z } = require("zod");
-const { Lead } = require("../models");
+const { Lead, Meta } = require("../models");
 const auth = require("../middleware/auth");
 const ah = require("../utils/asyncHandler");
 const sendEmail = require("../utils/sendEmail");
@@ -25,6 +25,8 @@ router.post("/", limiter, ah(async (req, res) => {
   const data = leadSchema.parse(req.body);
   Object.keys(data).forEach((k) => data[k] === "" && delete data[k]);
   const lead = await Lead.create(data);
+  const site = (await Meta.findOne({ key: "site" }).catch(() => null))?.value || {};
+  const brand = site.brandName || process.env.BRAND_NAME || "Qubix";
 
   // Fire-and-forget emails: the lead is already saved
   sendEmail({
@@ -35,10 +37,10 @@ router.post("/", limiter, ah(async (req, res) => {
   sendEmail({
     to: lead.email,
     subject: "We received your project request",
-    html: `<p>Hi ${esc(lead.name)},</p><p>Thanks for your project request. Our team will reply within 24 hours.</p><p>The Qubix team</p>`,
+    html: `<p>Hi ${esc(lead.name)},</p><p>${esc(site.contactAutoReply || "Thanks for your project request. Our team will reply within 24 hours.")}</p><p>The ${esc(brand)} team</p>`,
   });
 
-  res.status(201).json({ message: "Thanks! We'll reply within 24 hours." });
+  res.status(201).json({ message: site.contactSuccess || "Thanks! We'll reply within 24 hours." });
 }));
 
 router.get("/", auth, ah(async (req, res) => {

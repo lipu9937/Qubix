@@ -105,6 +105,12 @@ const featureSchema = card({ title: { type: String, required: true }, descriptio
 const toolSchema = card({ name: { type: String, required: true } });
 const aboutCardSchema = card({ title: { type: String, required: true }, description: String, section: { type: String, enum: ["story", "values"], default: "values" } });
 
+const contactInfoSchema = card({ label: String, value: { type: String, required: true }, link: String, icon: String });
+const socialSchema = card({ name: { type: String, required: true }, handle: String, url: { type: String, required: true }, icon: String, color: String });
+const formOptionSchema = card({ type: { type: String, enum: ["budget", "timeline"], required: true }, label: { type: String, required: true } });
+const footerLinkSchema = card({ group: { type: String, enum: ["quick", "services"], default: "quick" }, label: { type: String, required: true }, url: { type: String, required: true } });
+const nextStepSchema = card({ text: { type: String, required: true } });
+
 // Key/value store: "site" holds editable website text, "seeded:*" remembers which defaults were loaded
 const metaSchema = new Schema({ key: { type: String, unique: true, required: true }, value: Schema.Types.Mixed });
 
@@ -116,6 +122,11 @@ module.exports = {
   Feature: model("Feature", featureSchema),
   Tool: model("Tool", toolSchema),
   AboutCard: model("AboutCard", aboutCardSchema),
+  ContactInfo: model("ContactInfo", contactInfoSchema),
+  Social: model("Social", socialSchema),
+  FormOption: model("FormOption", formOptionSchema),
+  FooterLink: model("FooterLink", footerLinkSchema),
+  NextStep: model("NextStep", nextStepSchema),
   Meta: model("Meta", metaSchema),
   User: model("User", userSchema),
   Lead: model("Lead", leadSchema),

@@ -10,7 +10,7 @@ const rateLimit = require("express-rate-limit");
 const connectDB = require("./config/db");
 const errorHandler = require("./middleware/errorHandler");
 const crud = require("./utils/crud");
-const { Service, Project, Testimonial, TeamMember, Stat, Package, Faq, ProcessStep, Feature, Tool, AboutCard } = require("./models");
+const { Service, Project, Testimonial, TeamMember, Stat, Package, Faq, ProcessStep, Feature, Tool, AboutCard, ContactInfo, Social, FormOption, FooterLink, NextStep } = require("./models");
 const ensureDefaults = require("./utils/ensureDefaults");
 
 const app = express();
@@ -75,6 +75,11 @@ app.use("/api/steps", crud(ProcessStep, live));
 app.use("/api/features", crud(Feature, live));
 app.use("/api/tools", crud(Tool, live));
 app.use("/api/about-cards", crud(AboutCard, live));
+app.use("/api/contact-info", crud(ContactInfo, live));
+app.use("/api/socials", crud(Social, live));
+app.use("/api/options", crud(FormOption, live));
+app.use("/api/footer-links", crud(FooterLink, live));
+app.use("/api/next-steps", crud(NextStep, live));
 app.use("/api/site", require("./routes/site"));
 app.use("/api", (req, res) => res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` }));
 

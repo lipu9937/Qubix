@@ -143,8 +143,10 @@ Open http://localhost:5000. The API and website share one origin.
 | GET | `/api/{stats-cards,packages,faqs,steps,features,tools,about-cards}` | Public (visible cards only) |
 | GET | `/api/{services,projects,team,testimonials,stats-cards,packages,faqs,steps,features,tools,about-cards}/all/list` | Admin (includes hidden cards) |
 | POST, PUT, DELETE | `/api/{stats-cards,packages,faqs,steps,features,tools,about-cards}[/:id]` | Admin |
+| GET | `/api/{contact-info,socials,options,footer-links,next-steps}` | Public (visible cards only; same `/all/list` and write routes as above) |
 | GET | `/api/site` | Public (editable website text) |
 | PUT | `/api/site` | Admin |
+| PUT | `/api/auth/account` | Admin (change own name, email, password) |
 | GET | `/api/posts?page=&limit=&q=&category=`, `/api/posts/:slug` | Public |
 | GET | `/api/posts/admin/all` | Admin |
 | POST, PUT, DELETE | `/api/posts[/:id]` | Admin |
@@ -195,3 +197,15 @@ Log in at `/admin/login`. The sidebar is grouped:
 - **Pages and text:** About page cards and **Site text** (hero headline, buttons, section headings, banner, contact email, footer).
 
 On every card screen you can add, edit, duplicate, delete, search, hide or show a card (eye icon) and change the order (arrows). Hidden cards stay in the admin but disappear from the website. The default cards are loaded into MongoDB automatically the first time the server connects, so existing databases get them without re-running the seed. Deleted cards do not come back. `npm run seed` resets everything, including these cards, to the defaults in `server/defaults.js`.
+
+### Contact page, footer and brand (all in the admin)
+
+- **Contact details:** the email, phone, address or any other cards beside the form (icon, text and link).
+- **Social links:** add, edit, reorder or hide networks; they appear on the Contact page and in the footer.
+- **Form dropdowns:** the Budget and Timeline choices in the quote form.
+- **What happens next:** the numbered steps under the contact details.
+- **Footer links:** the Quick links and Services columns.
+- **Site text:** brand name and logo, website address, every page title and subtitle, the About text, all Contact page wording (including the message shown after sending and the confirmation email text), an optional Google Map, and the footer text.
+- **My account:** change the admin name, login email and password.
+
+The main menu links (Home, About, Services, ...) are fixed in `client/src/components/layout/Navbar.jsx`.

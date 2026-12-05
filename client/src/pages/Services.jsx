@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useSite } from "../context/SiteContext";
 import PageHeader from "../components/ui/PageHeader";
 import Loader from "../components/ui/Loader";
 import { ServiceCard } from "../components/ui/Cards";
 import useFetch from "../hooks/useFetch";
 
 export default function Services() {
+  const site = useSite();
   const { data, loading, error } = useFetch("/services");
   const [cat, setCat] = useState("All");
   const cats = ["All", ...new Set((data || []).map((s) => s.category).filter(Boolean))];
@@ -12,7 +14,7 @@ export default function Services() {
 
   return (
     <>
-      <PageHeader title="Services" subtitle="Websites, apps and brand design, built around your goals." />
+      <PageHeader title={site.servicesTitle} subtitle={site.servicesSubtitle} />
       <section className="section bg-soft">
         <div className="wrap">
           <div className="flex flex-wrap gap-2 mb-10" role="group" aria-label="Filter by category">

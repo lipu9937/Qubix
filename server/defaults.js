@@ -40,4 +40,32 @@ module.exports = {
     { section: "values", title: "Quality you can hand over", description: "Clean code, organised design files and documentation.", order: 3 },
     { section: "values", title: "Ownership", description: "Your code, your designs, your accounts.", order: 4 },
   ],
+  contactInfo: [
+    { label: "Email", value: "hello@qubix.studio", link: "mailto:hello@qubix.studio", icon: "Mail", order: 1 },
+    { label: "Response time", value: "We reply within 24 hours", link: "", icon: "Clock", order: 2 },
+  ],
+  socials: [
+    { name: "WhatsApp", handle: "+1 234 567 890", url: "https://wa.me/1234567890", icon: "MessageCircle", color: "#25D366", order: 1 },
+    { name: "Instagram", handle: "@qubix", url: "https://instagram.com/qubix", icon: "Instagram", color: "#E4405F", order: 2 },
+    { name: "Facebook", handle: "Qubix", url: "https://facebook.com/qubix", icon: "Facebook", color: "#1877F2", order: 3 },
+    { name: "LinkedIn", handle: "Qubix", url: "https://linkedin.com/company/qubix", icon: "Linkedin", color: "#0A66C2", order: 4 },
+    { name: "X (Twitter)", handle: "@qubix", url: "https://x.com/qubix", icon: "Twitter", color: "#14171A", order: 5 },
+    { name: "YouTube", handle: "Qubix", url: "https://youtube.com/@qubix", icon: "Youtube", color: "#FF0000", order: 6 },
+    { name: "GitHub", handle: "qubix", url: "https://github.com/qubix", icon: "Github", color: "#24292F", order: 7 },
+    { name: "Dribbble", handle: "qubix", url: "https://dribbble.com/qubix", icon: "Dribbble", color: "#EA4C89", order: 8 },
+    { name: "Telegram", handle: "@qubix", url: "https://t.me/qubix", icon: "Send", color: "#26A5E4", order: 9 },
+  ],
+  formOptions: [
+    ...["Under $500", "$500 - $2,000", "$2,000 - $5,000", "$5,000+", "Not sure yet"].map((label, i) => ({ type: "budget", label, order: i + 1 })),
+    ...["As soon as possible", "Within 1 month", "2 to 3 months", "Flexible"].map((label, i) => ({ type: "timeline", label, order: i + 1 })),
+  ],
+  footerLinks: [
+    ...[["About", "/about"], ["Portfolio", "/portfolio"], ["Team", "/team"], ["Blog", "/insights"], ["Contact", "/contact"]].map(([label, url], i) => ({ group: "quick", label, url, order: i + 1 })),
+    ...["Web Development", "Mobile Apps", "UI/UX Design", "Brand Identity"].map((label, i) => ({ group: "services", label, url: "/services", order: i + 1 })),
+  ],
+  nextSteps: [
+    { text: "We read your request and may ask a few questions.", order: 1 },
+    { text: "We send a fixed quote and timeline.", order: 2 },
+    { text: "We start once you approve and pay the deposit.", order: 3 },
+  ],
 };

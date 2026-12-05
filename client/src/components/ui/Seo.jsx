@@ -1,7 +1,9 @@
 import { Helmet } from "react-helmet-async";
+import { useSite } from "../../context/SiteContext";
 
 export default function Seo({ title, description }) {
-  const full = title ? `${title} | Qubix` : "Qubix | Websites, apps and brands";
+  const site = useSite();
+  const full = title ? `${title} | ${site.brandName}` : `${site.brandName} | ${site.seoTagline}`;
   return (
     <Helmet>
       <title>{full}</title>

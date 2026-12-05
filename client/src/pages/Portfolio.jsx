@@ -1,16 +1,18 @@
 import { useState } from "react";
+import { useSite } from "../context/SiteContext";
 import PageHeader from "../components/ui/PageHeader";
 import Loader from "../components/ui/Loader";
 import { ProjectCard } from "../components/ui/Cards";
 import useFetch from "../hooks/useFetch";
 
 export default function Portfolio() {
+  const site = useSite();
   const { data, loading } = useFetch("/projects");
   const [cat, setCat] = useState("All");
   const cats = ["All", ...new Set((data || []).map((p) => p.category).filter(Boolean))];
   return (
     <>
-      <PageHeader title="Portfolio" subtitle="Websites, apps and brands we have built." />
+      <PageHeader title={site.portfolioTitle} subtitle={site.portfolioSubtitle} />
       <section className="section bg-soft">
         <div className="wrap">
           <div className="flex flex-wrap gap-2 mb-10" role="group" aria-label="Filter by category">

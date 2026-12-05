@@ -1,3 +1,4 @@
+import Brand from "../ui/Brand";
 import { useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -37,8 +38,7 @@ export default function Navbar() {
     >
       <div className="wrap h-[72px] sm:h-20 flex items-center justify-between gap-4">
         <Link to="/" className="text-2xl font-heading font-extrabold tracking-tight text-ink shrink-0 flex items-center gap-2">
-          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand via-violet to-pop text-white flex items-center justify-center text-lg shadow-glow">Q</span>
-          <span>ubix<span className="text-gradient">.</span></span>
+          <Brand />
         </Link>
 
         <nav className="hidden lg:flex gap-5 xl:gap-7" aria-label="Main">
