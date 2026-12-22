@@ -174,6 +174,7 @@ export function Testimonials() {
             <button onClick={() => setI(i + 1)} className="p-2 rounded-full border border-slate-300 hover:border-brand" aria-label="Next testimonial"><ChevronRight size={18} /></button>
           </div>
         )}
+        <div className="mt-8"><Link to="/testimonials" className="btn-outline">All testimonials</Link></div>
       </div>
     </section>
   );
@@ -200,7 +201,7 @@ export function CtaBanner() {
       <Reveal className="wrap relative">
         <h2 className="text-3xl md:text-5xl font-extrabold !text-white">{site.ctaTitle}</h2>
         <p className="mt-3 text-white/90">{site.ctaSubtitle}</p>
-        <Link to="/contact" className="btn bg-white text-night hover:shadow-glow mt-8 !px-8 !py-4 text-lg group">{site.ctaButton} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></Link>
+        <Link to="/quote" className="btn bg-white text-night hover:shadow-glow mt-8 !px-8 !py-4 text-lg group">{site.ctaButton} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></Link>
       </Reveal>
     </section>
   );
@@ -243,7 +244,7 @@ export function Packages() {
                 <ul className="mt-6 space-y-3 text-sm text-slate-700 flex-1">
                   {p.features?.map((t) => <li key={t} className="flex gap-2.5"><Check size={18} className="text-emerald-500 shrink-0 mt-0.5" /> {t}</li>)}
                 </ul>
-                <Link to="/contact" className={`mt-8 ${p.popular ? "btn-primary" : "btn-outline"}`}>{p.buttonText || "Get a quote"}</Link>
+                <Link to="/quote" className={`mt-8 ${p.popular ? "btn-primary" : "btn-outline"}`}>{p.buttonText || "Get a quote"}</Link>
               </div>
             </Reveal>
           ))}

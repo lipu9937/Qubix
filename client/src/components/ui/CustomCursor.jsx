@@ -4,7 +4,7 @@ import { motion, useMotionValue, useSpring } from "framer-motion";
 // Elements that make the pointer "react" (ring grows). Add data-cursor="hover" to any element to opt in.
 const INTERACTIVE = 'a, button, summary, select, label[for], [role="button"], [data-cursor="hover"]';
 // Over text fields the custom cursor hides so the normal text caret shows
-const TEXT_FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]';
+const TEXT_FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea, iframe, [contenteditable="true"]';
 
 // Custom mouse pointer: a dot that sticks to the mouse, a ring that follows with a soft spring,
 // and a faint brand-colored glow that trails behind. Colors come from the theme variables, so it

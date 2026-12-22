@@ -4,6 +4,9 @@ import { motion } from "framer-motion";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { ScrollProgress, BackToTop } from "../ui/ScrollEffects";
+import Analytics from "../integrations/Analytics";
+import WhatsAppButton from "../integrations/WhatsAppButton";
+import Chatbot from "../integrations/Chatbot";
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -21,6 +24,9 @@ export default function Layout() {
       </motion.main>
       <Footer />
       <BackToTop />
+      <WhatsAppButton />
+      <Chatbot />
+      <Analytics />
     </>
   );
 }

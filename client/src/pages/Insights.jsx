@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useSite } from "../context/SiteContext";
 import PageHeader from "../components/ui/PageHeader";
 import Loader from "../components/ui/Loader";
 import { PostCard } from "../components/ui/Cards";
@@ -8,7 +7,6 @@ import useFetch from "../hooks/useFetch";
 const cats = ["All", "Web", "Mobile", "Design", "Business"];
 
 export default function Insights() {
-  const site = useSite();
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("All");
   const [page, setPage] = useState(1);
@@ -16,7 +14,7 @@ export default function Insights() {
 
   return (
     <>
-      <PageHeader title={site.blogTitle} subtitle={site.blogSubtitle} />
+      <PageHeader title="Blog" subtitle="Practical notes on building websites, apps and brands." />
       <section className="section bg-soft">
         <div className="wrap">
           <div className="flex flex-col md:flex-row gap-4 justify-between mb-10">

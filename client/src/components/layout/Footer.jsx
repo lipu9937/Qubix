@@ -1,19 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { Mail } from "lucide-react";
 import api, { errMsg } from "../../services/api";
 import SocialLinks from "../ui/SocialLinks";
+import { gaId } from "../../lib/integrations";
 import { useSite } from "../../context/SiteContext";
-import useCards from "../../hooks/useCards";
-import Brand from "../ui/Brand";
-import { getIcon, safeUrl } from "../ui/iconMap";
+
+const quick = [["About", "/about"], ["Portfolio", "/portfolio"], ["Team", "/team"], ["Blog", "/insights"], ["Testimonials", "/testimonials"], ["Contact", "/contact"], ["Request a quote", "/quote"], ["Book a meeting", "/book"]];
+const svc = ["Web Development", "Mobile Apps", "UI/UX Design", "Brand Identity"];
 
 export default function Footer() {
   const site = useSite();
-  const links = useCards("/footer-links");
-  const quick = links.filter((l) => l.group === "quick");
-  const svc = links.filter((l) => l.group === "services");
-  const contacts = useCards("/contact-info");
   const [email, setEmail] = useState("");
 
   const subscribe = async (e) => {
@@ -34,31 +32,26 @@ export default function Footer() {
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-20 w-96 h-96 rounded-full bg-brand/25 blur-3xl" />
       <div className="wrap relative py-16 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p className="text-2xl font-heading font-extrabold text-white mb-3 flex items-center gap-2"><Brand /></p>
+          <p className="text-2xl font-heading font-extrabold text-white mb-3 flex items-center gap-2"><span className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand via-violet to-pop text-white flex items-center justify-center text-lg">Q</span>ubix<span className="text-gradient">.</span></p>
           <p className="text-sm">{site.footerAbout}</p>
           <div className="mt-5"><SocialLinks variant="icons" /></div>
         </div>
         <div>
-          <h4 className="text-white font-semibold mb-4">{site.footerQuickTitle}</h4>
+          <h4 className="text-white font-semibold mb-4">Quick links</h4>
           <ul className="space-y-2 text-sm">
-            {quick.map((l) => <li key={l._id}><FooterLink l={l} /></li>)}
+            {quick.map(([l, p]) => <li key={p}><Link to={p} className="hover:text-white transition">{l}</Link></li>)}
           </ul>
         </div>
         <div>
-          <h4 className="text-white font-semibold mb-4">{site.footerServicesTitle}</h4>
+          <h4 className="text-white font-semibold mb-4">Services</h4>
           <ul className="space-y-2 text-sm">
-            {svc.map((l) => <li key={l._id}><FooterLink l={l} /></li>)}
+            {svc.map((s) => <li key={s}><Link to="/services" className="hover:text-white transition">{s}</Link></li>)}
           </ul>
         </div>
         <div>
-          <h4 className="text-white font-semibold mb-4">{site.footerContactTitle}</h4>
+          <h4 className="text-white font-semibold mb-4">Get in touch</h4>
           <ul className="space-y-2 text-sm mb-5">
-            {contacts.map((c) => {
-              const I = getIcon(c.icon);
-              const href = safeUrl(c.link);
-              const inner = <><I size={16} className="mt-0.5 shrink-0" /> {c.value}</>;
-              return <li key={c._id} className="flex gap-2">{href ? <a href={href} className="flex gap-2 hover:text-white transition">{inner}</a> : inner}</li>;
-            })}
+            <li className="flex gap-2"><Mail size={16} className="mt-0.5 shrink-0" /> {site.contactEmail}</li>
           </ul>
           <form onSubmit={subscribe} className="flex gap-2">
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
@@ -69,17 +62,13 @@ export default function Footer() {
         </div>
       </div>
       <div className="relative border-t border-white/10 py-5 text-center text-xs">
-        {site.footerCopyright.replace("{year}", new Date().getFullYear()).replace("{brand}", site.brandName)}
+        <p>© {new Date().getFullYear()} Qubix. All rights reserved.</p>
+        <p className="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1">
+          <Link to="/privacy" className="hover:text-white">Privacy policy</Link>
+          <Link to="/terms" className="hover:text-white">Terms of service</Link>
+          {gaId(site) && <button type="button" onClick={() => window.dispatchEvent(new Event("qubix:cookie-settings"))} className="hover:text-white">Cookie settings</button>}
+        </p>
       </div>
     </footer>
   );
-}
-
-// Internal paths use the router (no page reload); full URLs open normally
-function FooterLink({ l }) {
-  const href = safeUrl(l.url);
-  if (!href) return <span>{l.label}</span>;
-  return href.startsWith("/")
-    ? <Link to={href} className="hover:text-white transition">{l.label}</Link>
-    : <a href={href} className="hover:text-white transition">{l.label}</a>;
 }

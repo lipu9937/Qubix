@@ -14,6 +14,11 @@ const Insights = lazy(() => import("./pages/Insights"));
 const InsightDetail = lazy(() => import("./pages/InsightDetail"));
 const Team = lazy(() => import("./pages/Team"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Quote = lazy(() => import("./pages/Quote"));
+const Book = lazy(() => import("./pages/Book"));
+const Testimonials = lazy(() => import("./pages/Testimonials"));
+const Privacy = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Terms })));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Login = lazy(() => import("./pages/admin/Login"));
 const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
@@ -39,6 +44,11 @@ export default function App() {
             <Route path="/insights/:slug" element={<InsightDetail />} />
             <Route path="/team" element={<Team />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/quote" element={<Quote />} />
+            <Route path="/book" element={<Book />} />
+            <Route path="/testimonials" element={<Testimonials />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           <Route path="/admin/login" element={<Login />} />

@@ -32,7 +32,7 @@ export default function Hero() {
             {site.heroSubtitle}
           </motion.p>
           <motion.div variants={item} className="mt-9 flex flex-wrap gap-3 sm:gap-4">
-            <Link to="/contact" className="btn-primary group text-lg !px-8 !py-4 shadow-glow">
+            <Link to="/quote" className="btn-primary group text-lg !px-8 !py-4 shadow-glow">
               {site.heroPrimaryButton} <ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
             </Link>
             <Link to="/portfolio" className="btn-outline text-lg !px-8 !py-4 bg-surface/60 backdrop-blur">{site.heroSecondaryButton}</Link>
@@ -60,7 +60,7 @@ export default function Hero() {
           <div className="absolute inset-0 right-8 sm:right-10 bottom-12 bg-surface rounded-3xl border border-slate-200 shadow-glow overflow-hidden">
             <div className="flex items-center gap-1.5 px-4 py-3 border-b border-slate-100 bg-soft/60">
               <i className="w-3 h-3 rounded-full bg-pop" /><i className="w-3 h-3 rounded-full bg-amber-300" /><i className="w-3 h-3 rounded-full bg-emerald-400" />
-              <span className="ml-3 flex-1 h-5 rounded-full bg-slate-100 text-[10px] text-slate-400 flex items-center px-3">{site.siteDomain}</span>
+              <span className="ml-3 flex-1 h-5 rounded-full bg-slate-100 text-[10px] text-slate-400 flex items-center px-3">qubix.studio</span>
             </div>
             <div className="p-4 sm:p-5 space-y-3">
               <div className="h-24 sm:h-32 rounded-xl bg-gradient-to-r from-brand via-violet to-pop bg-[length:200%_100%] animate-shimmer p-4 flex flex-col justify-end">

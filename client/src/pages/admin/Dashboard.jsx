@@ -1,24 +1,25 @@
 import ThemeToggle from "../../components/ui/ThemeToggle";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { LayoutDashboard, Inbox, FileText, LogOut, FolderKanban, Wrench, Users, Quote, BarChart3, BadgeDollarSign, HelpCircle, ListOrdered, ThumbsUp, Cpu, Info, Type, ExternalLink, Phone, Share2, SlidersHorizontal, Footprints, Link2, KeyRound } from "lucide-react";
+import { LayoutDashboard, Inbox, FileText, LogOut, FolderKanban, Wrench, Users, Quote, BarChart3, BadgeDollarSign, HelpCircle, ListOrdered, ThumbsUp, Cpu, Info, Type, ExternalLink } from "lucide-react";
 import Seo from "../../components/ui/Seo";
 import Loader from "../../components/ui/Loader";
 import useFetch from "../../hooks/useFetch";
 import { useAuth } from "../../context/AuthContext";
 import Leads from "./Leads";
 import Posts from "./Posts";
-import Brand from "../../components/ui/Brand";
 import ResourceManager from "./ResourceManager";
 import SiteText from "./SiteText";
-import Account from "./Account";
-import { iconNames, contactIconNames, socialIconNames } from "../../components/ui/iconMap";
+import { iconNames } from "../../components/ui/iconMap";
 
 function Overview({ go }) {
   const { data, loading } = useFetch("/stats");
+  const { data: saved } = useFetch("/site");
+  const site = saved || {};
   if (loading) return <Loader />;
-  const cards = [["Quote requests", data?.totalLeads], ["New this week", data?.newThisWeek], ["Awaiting reply", data?.newLeads], ["Projects", data?.projects], ["Published posts", data?.publishedPosts], ["Subscribers", data?.subscribers]];
-  const links = [["stats", "Stats numbers"], ["packages", "Packages"], ["faqs", "FAQ"], ["steps", "Process steps"], ["features", "Why-us cards"], ["tools", "Tech strip"], ["about", "About cards"], ["sitetext", "All website text"], ["contactinfo", "Contact details"], ["socials", "Social links"], ["footerlinks", "Footer links"], ["account", "My account"]];
+  const cards = [["All enquiries", data?.totalLeads], ["New this week", data?.newThisWeek], ["Awaiting reply", data?.newLeads], ["Quotation requests", data?.quotes], ["Inquiries", data?.inquiries], ["Chatbot enquiries", data?.chats], ["Won", data?.won], ["Testimonials to review", data?.pendingReviews], ["Subscribers", data?.subscribers], ["Projects", data?.projects], ["Published posts", data?.publishedPosts]];
+  const setup = [["WhatsApp number", site.whatsappNumber], ["Calendly link", site.calendlyUrl], ["Google Analytics ID", site.gaId], ["Search Console code", site.searchConsoleCode]];
+  const links = [["stats", "Stats numbers"], ["packages", "Packages"], ["faqs", "FAQ"], ["steps", "Process steps"], ["features", "Why-us cards"], ["tools", "Tech strip"], ["about", "About cards"], ["sitetext", "Text and integrations"]];
   return (
     <div className="space-y-10">
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -28,6 +29,17 @@ function Overview({ go }) {
             <p className="text-4xl font-heading font-extrabold text-gradient mt-1">{v ?? 0}</p>
           </div>
         ))}
+      </div>
+      <div>
+        <h2 className="font-bold text-lg mb-3">Integrations</h2>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {setup.map(([label, value]) => (
+            <li key={label}><button onClick={() => go("sitetext")} className="w-full text-left bg-surface rounded-xl border border-slate-200 p-4 hover:border-brand">
+              <span className="block font-semibold text-ink">{label}</span>
+              <span className={`text-sm ${value ? "text-emerald-600" : "text-amber-600"}`}>{value ? "Saved" : "Not set up"}</span>
+            </button></li>
+          ))}
+        </ul>
       </div>
       <div>
         <h2 className="font-bold text-lg mb-1">Edit your website</h2>
@@ -45,7 +57,7 @@ const categories = ["Web", "Mobile", "Design", "Branding"];
 
 const screens = {
   overview: ["Overview", LayoutDashboard, (go) => <Overview go={go} />],
-  leads: ["Quote requests", Inbox, () => <Leads />],
+  leads: ["Enquiries", Inbox, () => <Leads />],
   projects: ["Projects", FolderKanban, () => (
     <ResourceManager endpoint="/projects" noun="project" imageOf={(p) => p.image} titleOf={(p) => p.title} subOf={(p) => `${p.category || ""} ${p.featured ? "· featured" : ""}`}
       fields={[
@@ -77,10 +89,11 @@ const screens = {
       ]} />
   )],
   testimonials: ["Testimonials", Quote, () => (
-    <ResourceManager endpoint="/testimonials" noun="testimonial" titleOf={(t) => t.name || "Anonymous"} subOf={(t) => t.company}
+    <ResourceManager endpoint="/testimonials" noun="testimonial" titleOf={(t) => t.name || "Anonymous"} subOf={(t) => `${t.source === "client" && t.isActive === false ? "Sent by a client, waiting for approval. " : ""}${t.quote || ""}`}
       fields={[
         { name: "name", label: "Client name" }, { name: "role", label: "Role" }, { name: "company", label: "Company" },
-        { name: "quote", label: "Quote", type: "textarea", required: true }, { name: "rating", label: "Rating (1-5)", type: "number" },
+        { name: "quote", label: "Quote", type: "textarea", required: true }, { name: "rating", label: "Rating (1-5)", type: "number", defaultValue: 5 },
+        { name: "isActive", label: "Show on website (approved)", type: "checkbox", defaultChecked: true },
       ]} />
   )],
   posts: ["Blog posts", FileText, () => <Posts />],
@@ -139,58 +152,14 @@ const screens = {
         { name: "order", label: "Position (1 shows first)", type: "number" }, { name: "isActive", label: "Show on website", type: "checkbox", defaultChecked: true },
       ]} />
   )],
-  sitetext: ["Site text", Type, () => <SiteText />],
-  contactinfo: ["Contact details", Phone, () => (
-    <ResourceManager endpoint="/contact-info" noun="contact card" titleOf={(x) => `${x.label ? x.label + ": " : ""}${x.value}`} subOf={(x) => x.link || "No link"}
-      fields={[
-        { name: "label", label: "Label (e.g. Email, Phone, Office)" }, { name: "value", label: "Text shown (e.g. hello@yourdomain.com)", required: true },
-        { name: "link", label: "Link (optional)", hint: "mailto:you@site.com, tel:+1234567890 or https://..." },
-        { name: "icon", label: "Icon", type: "select", options: contactIconNames },
-        { name: "order", label: "Position (1 shows first)", type: "number" }, { name: "isActive", label: "Show on website", type: "checkbox", defaultChecked: true },
-      ]} />
-  )],
-  socials: ["Social links", Share2, () => (
-    <ResourceManager endpoint="/socials" noun="social link" titleOf={(x) => x.name} subOf={(x) => `${x.handle || ""}  ${x.url}`}
-      fields={[
-        { name: "name", label: "Network name (e.g. Instagram)", required: true }, { name: "handle", label: "Handle or number shown (e.g. @yourname)" },
-        { name: "url", label: "Link (https://...)", required: true },
-        { name: "icon", label: "Icon", type: "select", options: socialIconNames }, { name: "color", label: "Hover colour", type: "color" },
-        { name: "order", label: "Position (1 shows first)", type: "number" }, { name: "isActive", label: "Show on website", type: "checkbox", defaultChecked: true },
-      ]} />
-  )],
-  options: ["Form dropdowns", SlidersHorizontal, () => (
-    <ResourceManager endpoint="/options" noun="option" titleOf={(x) => x.label} subOf={(x) => (x.type === "budget" ? "Budget dropdown" : "Timeline dropdown")}
-      fields={[
-        { name: "type", label: "Dropdown", type: "select", options: ["budget", "timeline"], required: true },
-        { name: "label", label: "Option text (e.g. $500 - $2,000)", required: true },
-        { name: "order", label: "Position (1 shows first)", type: "number" }, { name: "isActive", label: "Show on website", type: "checkbox", defaultChecked: true },
-      ]} />
-  )],
-  nextsteps: ["What happens next", Footprints, () => (
-    <ResourceManager endpoint="/next-steps" noun="step" titleOf={(x) => x.text} subOf={() => "Numbered list on the Contact page"}
-      fields={[
-        { name: "text", label: "Step text", type: "textarea", required: true },
-        { name: "order", label: "Position (1 shows first)", type: "number" }, { name: "isActive", label: "Show on website", type: "checkbox", defaultChecked: true },
-      ]} />
-  )],
-  footerlinks: ["Footer links", Link2, () => (
-    <ResourceManager endpoint="/footer-links" noun="link" titleOf={(x) => x.label} subOf={(x) => `${x.group === "services" ? "Services column" : "Quick links column"}  ${x.url}`}
-      fields={[
-        { name: "group", label: "Column", type: "select", options: ["quick", "services"], hint: "quick = Quick links column, services = Services column" },
-        { name: "label", label: "Link text", required: true }, { name: "url", label: "Link (e.g. /about or https://...)", required: true },
-        { name: "order", label: "Position (1 shows first)", type: "number" }, { name: "isActive", label: "Show on website", type: "checkbox", defaultChecked: true },
-      ]} />
-  )],
-  account: ["My account", KeyRound, () => <Account />],
+  sitetext: ["Text and integrations", Type, () => <SiteText />],
 };
 
 const groups = [
   ["", ["overview", "leads"]],
   ["Content", ["projects", "services", "team", "testimonials", "posts"]],
   ["Home page cards", ["stats", "packages", "faqs", "steps", "features", "tools"]],
-  ["Contact page and footer", ["contactinfo", "socials", "options", "nextsteps", "footerlinks"]],
   ["Pages and text", ["about", "sitetext"]],
-  ["Settings", ["account"]],
 ];
 
 export default function Dashboard() {
@@ -202,7 +171,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-soft md:flex">
       <Seo title="Admin" />
       <aside className="bg-night text-night-fg md:w-64 p-5 md:min-h-screen flex md:block gap-2 overflow-x-auto md:sticky md:top-0 md:h-screen md:overflow-y-auto shrink-0">
-        <Link to="/" className="hidden md:flex items-center gap-2 text-2xl font-heading font-extrabold text-white mb-8"><Brand /></Link>
+        <Link to="/" className="hidden md:block text-2xl font-heading font-bold text-white mb-8">Qubix<span className="text-pop">.</span></Link>
         {groups.map(([heading, keys]) => (
           <div key={heading || "main"} className="flex md:block gap-2 md:mb-4">
             {heading && <p className="hidden md:block text-[11px] uppercase tracking-[0.16em] text-night-fg/60 px-4 mb-1.5">{heading}</p>}

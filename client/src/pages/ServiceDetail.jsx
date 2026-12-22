@@ -50,7 +50,7 @@ export default function ServiceDetail() {
           <aside className="self-start bg-soft rounded-2xl p-8 lg:sticky lg:top-28">
             <h3 className="text-xl font-semibold mb-3">Request this service</h3>
             <p className="text-slate-600 text-sm mb-6">Tell us about your project and we will send a fixed quote within 24 hours.</p>
-            <Link to={`/contact?service=${encodeURIComponent(s.title)}`} className="btn-primary w-full">Request a quote</Link>
+            <Link to={`/quote?service=${encodeURIComponent(s.title)}`} className="btn-primary w-full">Request a quote</Link>
           </aside>
         </div>
       </section>

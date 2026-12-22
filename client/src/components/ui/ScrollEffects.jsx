@@ -35,7 +35,7 @@ export function BackToTop() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.8 }}
           whileHover={{ y: -3 }}
-          className="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-gradient-to-br from-brand to-violet text-white shadow-glow flex items-center justify-center"
+          className="fixed bottom-[calc(1.25rem+var(--fab-offset,0px))] left-5 z-40 w-11 h-11 rounded-full bg-gradient-to-br from-brand to-violet text-white shadow-glow flex items-center justify-center"
         >
           <ArrowUp size={18} />
         </motion.button>

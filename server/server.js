@@ -1,6 +1,7 @@
 require("dotenv").config();
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -10,24 +11,36 @@ const rateLimit = require("express-rate-limit");
 const connectDB = require("./config/db");
 const errorHandler = require("./middleware/errorHandler");
 const crud = require("./utils/crud");
-const { Service, Project, Testimonial, TeamMember, Stat, Package, Faq, ProcessStep, Feature, Tool, AboutCard, ContactInfo, Social, FormOption, FooterLink, NextStep } = require("./models");
+const { Service, Project, Testimonial, TeamMember, Stat, Package, Faq, ProcessStep, Feature, Tool, AboutCard } = require("./models");
 const ensureDefaults = require("./utils/ensureDefaults");
 
 const app = express();
 connectDB();
+app.use(require("./routes/seo").files); // /robots.txt and /sitemap.xml
 // Load default cards (stats, packages, FAQ...) the first time the database is connected
 require("mongoose").connection.once("open", () => ensureDefaults().catch((e) => console.error("Could not load default cards:", e.message)));
 
 // Behind Render/Railway/Vercel proxies: needed for rate limiting and correct client IPs
 app.set("trust proxy", 1);
 
-// Helmet's default CSP only allows images from this server, which hides project/team/blog
-// images hosted elsewhere (Cloudinary etc.). Allow https images; keep everything else default.
+// Content Security Policy. Besides this server we allow: https images (project/team photos),
+// Calendly (booking iframe), Google Analytics, and the inline theme script in index.html (by hash).
+const dist = path.join(__dirname, "../client/dist");
+const indexFile = path.join(dist, "index.html");
+const indexHtml = fs.existsSync(indexFile) ? fs.readFileSync(indexFile, "utf8") : null;
+const inlineHashes = [...(indexHtml || "").matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+  (m) => `'sha256-${crypto.createHash("sha256").update(m[1]).digest("base64")}'`
+);
 app.use(
   helmet({
     contentSecurityPolicy: {
       useDefaults: true,
-      directives: { "img-src": ["'self'", "data:", "https:"] },
+      directives: {
+        "img-src": ["'self'", "data:", "https:"],
+        "script-src": ["'self'", ...inlineHashes, "https://www.googletagmanager.com"],
+        "connect-src": ["'self'", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.googletagmanager.com"],
+        "frame-src": ["'self'", "https://calendly.com"],
+      },
     },
     crossOriginResourcePolicy: { policy: "cross-origin" },
   })
@@ -65,7 +78,9 @@ app.use("/api/leads", require("./routes/leads"));
 app.use("/api", require("./routes/misc")); // /subscribe, /stats
 app.use("/api/services", crud(Service, { filter: { isActive: true }, sort: { createdAt: 1 }, bySlug: true }));
 app.use("/api/projects", crud(Project, { sort: { featured: -1, createdAt: -1 } }));
-app.use("/api/testimonials", crud(Testimonial));
+app.use("/api/testimonials", require("./routes/reviews")); // public "share your feedback" form
+app.use("/api/testimonials", crud(Testimonial, { filter: { isActive: { $ne: false } } }));
+app.use("/api/chat", require("./routes/chat"));
 app.use("/api/team", crud(TeamMember, { sort: { order: 1 } }));
 const live = { filter: { isActive: true }, sort: { order: 1, createdAt: 1 } };
 app.use("/api/stats-cards", crud(Stat, live));
@@ -75,19 +90,13 @@ app.use("/api/steps", crud(ProcessStep, live));
 app.use("/api/features", crud(Feature, live));
 app.use("/api/tools", crud(Tool, live));
 app.use("/api/about-cards", crud(AboutCard, live));
-app.use("/api/contact-info", crud(ContactInfo, live));
-app.use("/api/socials", crud(Social, live));
-app.use("/api/options", crud(FormOption, live));
-app.use("/api/footer-links", crud(FooterLink, live));
-app.use("/api/next-steps", crud(NextStep, live));
 app.use("/api/site", require("./routes/site"));
 app.use("/api", (req, res) => res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` }));
 
 // Integrated mode: if the client has been built, Express serves it too (one server, one port)
-const dist = path.join(__dirname, "../client/dist");
-if (fs.existsSync(path.join(dist, "index.html"))) {
-  app.use(express.static(dist));
-  app.get("*", (req, res) => res.sendFile(path.join(dist, "index.html")));
+if (indexHtml) {
+  app.use(express.static(dist, { index: false }));
+  app.get("*", require("./routes/seo").page(indexHtml)); // adds the Search Console verification tag
 } else {
   // Dev mode: the website runs on the Vite server, so "/" on this port has no page.
   const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").split(",")[0].trim();

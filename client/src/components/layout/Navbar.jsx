@@ -1,4 +1,3 @@
-import Brand from "../ui/Brand";
 import { useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -7,7 +6,7 @@ import ThemeToggle from "../ui/ThemeToggle";
 
 const links = [
   ["Home", "/"], ["About", "/about"], ["Services", "/services"], ["Portfolio", "/portfolio"],
-  ["Team", "/team"], ["Blog", "/insights"], ["Contact", "/contact"],
+  ["Team", "/team"], ["Blog", "/insights"], ["Book a call", "/book"], ["Contact", "/contact"],
 ];
 
 export default function Navbar() {
@@ -38,10 +37,11 @@ export default function Navbar() {
     >
       <div className="wrap h-[72px] sm:h-20 flex items-center justify-between gap-4">
         <Link to="/" className="text-2xl font-heading font-extrabold tracking-tight text-ink shrink-0 flex items-center gap-2">
-          <Brand />
+          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand via-violet to-pop text-white flex items-center justify-center text-lg shadow-glow">Q</span>
+          <span>ubix<span className="text-gradient">.</span></span>
         </Link>
 
-        <nav className="hidden lg:flex gap-5 xl:gap-7" aria-label="Main">
+        <nav className="hidden xl:flex gap-6" aria-label="Main">
           {links.map(([label, path]) => (
             <NavLink key={path} to={path} end={path === "/"}
               className={({ isActive }) => `relative py-1 font-medium transition hover:text-brand group ${isActive ? "text-brand" : "text-slate-700"}`}>
@@ -57,8 +57,8 @@ export default function Navbar() {
 
         <div className="flex items-center gap-3">
           <ThemeToggle />
-          <Link to="/contact" className="hidden lg:inline-flex btn-primary !py-2.5 !px-5 shadow-glow">Request a Quote</Link>
-          <button className="lg:hidden w-10 h-10 rounded-full border border-slate-200 bg-surface text-ink flex items-center justify-center" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
+          <Link to="/quote" className="hidden sm:inline-flex btn-primary !py-2.5 !px-5 shadow-glow">Request a Quote</Link>
+          <button className="xl:hidden w-10 h-10 rounded-full border border-slate-200 bg-surface text-ink flex items-center justify-center" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
@@ -71,7 +71,7 @@ export default function Navbar() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.28 }}
-            className="lg:hidden overflow-hidden bg-surface border-t border-slate-200"
+            className="xl:hidden overflow-hidden bg-surface border-t border-slate-200"
           >
             <div className="wrap py-4 space-y-1 max-h-[calc(100vh-5rem)] overflow-y-auto">
               {links.map(([label, path], i) => (
@@ -79,7 +79,7 @@ export default function Navbar() {
                   <NavLink to={path} end={path === "/"} className={({ isActive }) => `block py-2.5 px-3 rounded-lg font-medium ${isActive ? "bg-brand/10 text-brand" : "text-slate-700 hover:bg-soft"}`}>{label}</NavLink>
                 </motion.div>
               ))}
-              <Link to="/contact" className="btn-primary w-full mt-3">Request a Quote</Link>
+              <Link to="/quote" className="btn-primary w-full mt-3">Request a Quote</Link>
             </div>
           </motion.div>
         )}

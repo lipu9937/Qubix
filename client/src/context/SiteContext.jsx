@@ -4,40 +4,6 @@ import api from "../services/api";
 // Editable website text. The admin dashboard (Site text) overrides any of these; anything left
 // blank there falls back to the default below, so the site never shows an empty headline.
 export const siteDefaults = {
-  brandName: "Qubix",
-  siteDomain: "qubix.studio",
-  seoTagline: "Websites, apps and brands",
-  aboutTitle: "About us",
-  aboutSubtitle: "A small team of freelancers who work like one studio.",
-  aboutEyebrow: "Our story",
-  aboutWhoTitle: "Who we are",
-  aboutWhoText1: "We are independent designers and developers who joined forces so clients get everything in one place: strategy, design, development and support.",
-  aboutWhoText2: "We work remotely with clients around the world and keep every project simple, transparent and on schedule.",
-  aboutValuesTitle: "What you can expect",
-  servicesTitle: "Services",
-  servicesSubtitle: "Websites, apps and brand design, built around your goals.",
-  portfolioTitle: "Portfolio",
-  portfolioSubtitle: "Websites, apps and brands we have built.",
-  teamTitle: "Our team",
-  teamSubtitle: "The people you will work with.",
-  blogTitle: "Blog",
-  blogSubtitle: "Practical notes on building websites, apps and brands.",
-  contactTitle: "Request a quote",
-  contactCrumb: "Contact",
-  contactSubtitle: "Tell us about your project. We reply within 24 hours.",
-  contactNamePlaceholder: "Your name",
-  contactMessagePlaceholder: "Tell us about your project",
-  contactButton: "Send request",
-  contactSuccess: "Thanks! We'll reply within 24 hours.",
-  contactAutoReply: "Thanks for your project request. Our team will reply within 24 hours.",
-  contactMapUrl: "",
-  socialsTitle: "Follow us everywhere",
-  socialsSubtitle: "Message us or follow our work on any of these platforms.",
-  nextTitle: "What happens next",
-  footerQuickTitle: "Quick links",
-  footerServicesTitle: "Services",
-  footerContactTitle: "Get in touch",
-  footerCopyright: "© {year} {brand}. All rights reserved.",
   heroBadge: "Now booking new projects for 2027",
   heroTitleStart: "We build",
   heroTitleHighlight: "websites & apps",
@@ -60,22 +26,33 @@ export const siteDefaults = {
   ctaTitle: "Have a project in mind?",
   ctaSubtitle: "Tell us what you need. You will get a quote within 24 hours.",
   ctaButton: "Request a quote",
+  contactEmail: "hello@qubix.studio",
+  contactReply: "We reply within 24 hours",
   footerAbout: "A freelance team of designers and developers building websites, apps and brands.",
+  // Integrations: empty = switched off
+  calendlyUrl: "",
+  whatsappNumber: "",
+  whatsappMessage: "Hi Qubix, I'd like to talk about a project.",
+  gaId: "",
+  searchConsoleCode: "",
+  chatbotGreeting: "Hi! Ask me about our services, pricing or timelines, or leave your details for the team.",
 };
 
 const Ctx = createContext(siteDefaults);
 
 export function SiteProvider({ children }) {
   const [site, setSite] = useState(siteDefaults);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     api.get("/site")
       .then((r) => {
         const saved = Object.fromEntries(Object.entries(r.data || {}).filter(([, v]) => typeof v === "string" && v.trim() !== ""));
         setSite({ ...siteDefaults, ...saved });
       })
-      .catch(() => { /* keep defaults when the API is unreachable */ });
+      .catch(() => { /* keep defaults when the API is unreachable */ })
+      .finally(() => setLoaded(true));
   }, []);
-  return <Ctx.Provider value={site}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ ...site, loaded }}>{children}</Ctx.Provider>;
 }
 
 export const useSite = () => useContext(Ctx);

@@ -1,112 +1,88 @@
-import { useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
+import { Mail, Clock, CalendarDays, Receipt } from "lucide-react";
 import PageHeader from "../components/ui/PageHeader";
 import SocialLinks from "../components/ui/SocialLinks";
-import useFetch from "../hooks/useFetch";
+import { Field, Consent, Honeypot } from "../components/forms/Fields";
+import { WhatsAppIcon } from "../components/integrations/WhatsAppButton";
 import api, { errMsg } from "../services/api";
 import { useSite } from "../context/SiteContext";
-import useCards from "../hooks/useCards";
-import { getIcon, safeUrl, safeMapUrl } from "../components/ui/iconMap";
+import { whatsappLink, track } from "../lib/integrations";
+
+const subjects = ["General question", "New project", "Support for an existing project", "Partnership", "Careers"];
 
 const schema = z.object({
-  name: z.string().min(2, "Name is required"),
-  email: z.string().email("Enter a valid email"),
-  phone: z.string().optional(),
-  company: z.string().optional(),
-  service: z.string().optional(),
-  budget: z.string().optional(),
-  timeline: z.string().optional(),
-  message: z.string().min(10, "Please add more detail"),
-});
+  name: z.string().trim().min(2, "Enter your name"),
+  email: z.string().trim().email("Enter a valid email"),
+  phone: z.string().trim().regex(/^$|^\+?[\d\s()-]{7,20}$/, "Enter a valid phone number"),
+  company: z.string(),
+  subject: z.string().min(1, "Choose a subject"),
+  contactMethod: z.string(),
+  message: z.string().trim().min(10, "Write at least 10 characters").max(5000, "Keep it under 5000 characters"),
+  consent: z.literal(true, { errorMap: () => ({ message: "Please accept the privacy policy" }) }),
+  website: z.string().optional(),
+}).refine((v) => v.contactMethod === "Email" || v.phone, { path: ["phone"], message: "Add a phone number so we can reach you that way" });
+
+const defaults = { name: "", email: "", phone: "", company: "", subject: "", contactMethod: "Email", message: "", consent: false, website: "" };
 
 export default function Contact() {
   const site = useSite();
-  const [params] = useSearchParams();
-  const { data: services } = useFetch("/services");
-  // Everything below is managed in admin: dropdown options, contact cards and next steps
-  const options = useCards("/options");
-  const budgets = options.filter((o) => o.type === "budget");
-  const timelines = options.filter((o) => o.type === "timeline");
-  const info = useCards("/contact-info");
-  const steps = useCards("/next-steps");
-  const mapUrl = safeMapUrl(site.contactMapUrl);
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } =
-    useForm({ resolver: zodResolver(schema), defaultValues: { service: params.get("service") || "" } });
+  const wa = whatsappLink(site);
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(schema), defaultValues: defaults });
 
   const onSubmit = async (values) => {
     try {
-      const { data } = await api.post("/leads", values);
-      toast.success(data.message || site.contactSuccess);
+      const { data } = await api.post("/leads", { ...values, type: "inquiry" });
+      toast.success(data.message);
+      track("generate_lead", { form: "inquiry" });
       reset();
     } catch (e) {
       toast.error(errMsg(e));
     }
   };
-  const Err = ({ k }) => errors[k] && <p className="text-red-600 text-sm mt-1">{errors[k].message}</p>;
+
+  const shortcut = "card flex items-center gap-4 p-4";
+  const badge = "w-11 h-11 rounded-xl bg-gradient-to-br from-brand to-violet text-white flex items-center justify-center shrink-0";
 
   return (
     <>
-      <PageHeader title={site.contactTitle} crumb={site.contactCrumb} subtitle={site.contactSubtitle} />
+      <PageHeader title="Contact us" crumb="Contact" subtitle={`Send us your question. ${site.contactReply}.`} />
       <section className="section bg-soft">
         <div className="wrap grid lg:grid-cols-5 gap-10">
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="lg:col-span-3 space-y-4 bg-surface p-5 sm:p-10 rounded-3xl border border-slate-200 shadow-glow">
-            <div><input {...register("name")} placeholder={site.contactNamePlaceholder} aria-label="Your name" className="field" /><Err k="name" /></div>
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="lg:col-span-3 space-y-5 bg-surface p-5 sm:p-10 rounded-3xl border border-slate-200 shadow-glow self-start">
+            <h2 className="text-2xl font-bold">Send an enquiry</h2>
+            <Honeypot register={register} />
             <div className="grid sm:grid-cols-2 gap-4">
-              <div><input {...register("email")} type="email" placeholder="Email" aria-label="Email" className="field" /><Err k="email" /></div>
-              <input {...register("phone")} placeholder="Phone (optional)" aria-label="Phone" className="field" />
+              <Field label="Full name" error={errors.name}><input {...register("name")} autoComplete="name" className="field" /></Field>
+              <Field label="Email" error={errors.email}><input {...register("email")} type="email" autoComplete="email" className="field" /></Field>
+              <Field label="Phone" optional error={errors.phone}><input {...register("phone")} type="tel" autoComplete="tel" className="field" /></Field>
+              <Field label="Company" optional><input {...register("company")} autoComplete="organization" className="field" /></Field>
+              <Field label="Subject" error={errors.subject}>
+                <select {...register("subject")} className="field"><option value="">Choose one</option>{subjects.map((s) => <option key={s}>{s}</option>)}</select>
+              </Field>
+              <Field label="Reply to me by">
+                <select {...register("contactMethod")} className="field"><option>Email</option><option>Phone call</option><option>WhatsApp</option></select>
+              </Field>
             </div>
-            <input {...register("company")} placeholder="Company or brand (optional)" aria-label="Company" className="field" />
-            <select {...register("service")} aria-label="Service" className="field">
-              <option value="">What do you need?</option>
-              {(services || []).map((s) => <option key={s._id} value={s.title}>{s.title}</option>)}
-            </select>
-            <div className="grid sm:grid-cols-2 gap-4">
-              {budgets.length > 0 && <select {...register("budget")} aria-label="Budget" className="field"><option value="">Budget</option>{budgets.map((b) => <option key={b._id}>{b.label}</option>)}</select>}
-              {timelines.length > 0 && <select {...register("timeline")} aria-label="Timeline" className="field"><option value="">Timeline</option>{timelines.map((t) => <option key={t._id}>{t.label}</option>)}</select>}
-            </div>
-            <div><textarea {...register("message")} rows="5" placeholder={site.contactMessagePlaceholder} aria-label="Project details" className="field" /><Err k="message" /></div>
-            <button disabled={isSubmitting} className="btn-primary w-full disabled:opacity-60">{isSubmitting ? "Sending..." : site.contactButton}</button>
+            <Field label="Message" error={errors.message}><textarea {...register("message")} rows="5" className="field" /></Field>
+            <Consent register={register} error={errors.consent} />
+            <button disabled={isSubmitting} className="btn-primary w-full disabled:opacity-60">{isSubmitting ? "Sending..." : "Send enquiry"}</button>
           </form>
 
           <div className="lg:col-span-2 space-y-8">
-            {info.length > 0 && (
-              <ul className="space-y-3 text-slate-700">
-                {info.map((c, i) => {
-                  const I = getIcon(c.icon);
-                  const href = safeUrl(c.link);
-                  const body = (
-                    <>
-                      <span className={`w-11 h-11 rounded-xl bg-gradient-to-br ${i % 2 ? "from-violet to-pop" : "from-brand to-violet"} text-white flex items-center justify-center shrink-0`}><I size={20} /></span>
-                      <span className="min-w-0">
-                        {c.label && <span className="block text-xs text-slate-500">{c.label}</span>}
-                        <span className="block font-medium break-words">{c.value}</span>
-                      </span>
-                    </>
-                  );
-                  return <li key={c._id}>{href ? <a href={href} className="card flex items-center gap-4 p-4">{body}</a> : <div className="card flex items-center gap-4 p-4">{body}</div>}</li>;
-                })}
-              </ul>
-            )}
+            <ul className="space-y-3 text-slate-700">
+              <li><Link to="/quote" className={shortcut}><span className={badge}><Receipt size={20} /></span> Request a project quotation</Link></li>
+              <li><Link to="/book" className={shortcut}><span className={badge}><CalendarDays size={20} /></span> Book a meeting</Link></li>
+              {wa && <li><a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click")} className={shortcut}><span className="w-11 h-11 rounded-xl bg-[#25D366] text-white flex items-center justify-center shrink-0"><WhatsAppIcon size={22} /></span> Message us on WhatsApp</a></li>}
+              <li className={shortcut}><span className={badge}><Mail size={20} /></span> <a href={`mailto:${site.contactEmail}`} className="break-all">{site.contactEmail}</a></li>
+              <li className={shortcut}><span className={badge}><Clock size={20} /></span> {site.contactReply}</li>
+            </ul>
             <SocialLinks />
-            {steps.length > 0 && (
-              <div>
-                <h2 className="text-lg font-semibold mb-3">{site.nextTitle}</h2>
-                <ol className="space-y-3 text-sm text-slate-600 list-decimal pl-5">
-                  {steps.map((st) => <li key={st._id}>{st.text}</li>)}
-                </ol>
-              </div>
-            )}
           </div>
         </div>
-        {mapUrl && (
-          <div className="wrap mt-10">
-            <iframe src={mapUrl} title="Our location on the map" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
-              className="w-full h-80 sm:h-96 rounded-3xl border border-slate-200 shadow-soft" />
-          </div>
-        )}
       </section>
     </>
   );
