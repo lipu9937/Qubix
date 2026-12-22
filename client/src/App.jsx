@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/layout/Layout";
 import Loader from "./components/ui/Loader";
 import CustomCursor from "./components/ui/CustomCursor";
+import Intro from "./components/ui/Intro";
 import { useAuth } from "./context/AuthContext";
 
 const Home = lazy(() => import("./pages/Home"));
@@ -31,6 +32,7 @@ function Protected({ children }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <Intro />
       <CustomCursor />
       <Suspense fallback={<Loader />}>
         <Routes>

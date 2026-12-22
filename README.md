@@ -78,6 +78,12 @@ The text in `client/src/pages/Legal.jsx` describes how this code handles data. I
 
 ---
 
+## Opening animation
+
+The "Qubix" animation plays each time the website is opened or refreshed (not when moving between pages, and not in `/admin`). A click or key press skips it. Change `SHOW_MS` or the letters in `client/src/components/ui/Intro.jsx`; the colors and motion are at the end of `client/src/index.css`.
+
+---
+
 ## 1. What you get
 
 | Area | Features |
